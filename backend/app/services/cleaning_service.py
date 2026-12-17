@@ -41,29 +41,50 @@ def preview_cleaning(df: pd.DataFrame):
     }
 
 
-def save_cleaned_dataset(df: pd.DataFrame, file_type: str):
+def save_cleaned_dataset(df: pd.DataFrame, file_type: str, user_id: int):
+    import os
     import uuid
-    from pathlib import Path
 
     from app.services.upload_service import UPLOAD_DIR
+    from app.services.storage_service import store_file
 
     file_type = file_type.lower()
+
+    if file_type not in {"csv", "xlsx", "json"}:
+        raise ValueError("Unsupported file type")
+
     filename = f"cleaned_{uuid.uuid4().hex}.{file_type}"
     output_path = UPLOAD_DIR / filename
 
-    if file_type == "csv":
-        df.to_csv(output_path, index=False)
+    file_descriptor = os.open(
+        output_path,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+        0o600
+    )
+    os.close(file_descriptor)
 
-    elif file_type == "xlsx":
-        df.to_excel(output_path, index=False)
+    try:
+        if file_type == "csv":
+            df.to_csv(output_path, index=False)
+        elif file_type == "xlsx":
+            df.to_excel(output_path, index=False)
+        else:
+            df.to_json(output_path, orient="records", indent=2, date_format="iso")
 
-    elif file_type == "json":
-        df.to_json(output_path, orient="records", indent=2, date_format="iso")
+    except Exception:
+        output_path.unlink(missing_ok=True)
+        raise
 
-    else:
-        raise ValueError("Unsupported file type")
+    try:
+        storage_path = store_file(str(output_path), user_id)
 
-    return {
-        "filename": filename,
-        "file_path": str(output_path)
-    }
+        if storage_path.startswith("cloudinary://"):
+            output_path.unlink(missing_ok=True)
+
+        return {
+            "filename": filename,
+            "file_path": storage_path
+        }
+    except Exception:
+        output_path.unlink(missing_ok=True)
+        raise
