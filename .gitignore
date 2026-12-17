@@ -1,0 +1,43 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+venv/
+.venv/
+.pytest_cache/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# User uploaded files
+backend/uploads/
+uploads/
+
+# Next.js
+node_modules/
+.next/
+out/
+.turbo/
+
+# Build files
+dist/
+build/
+
+# Editors
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Generated test datasets
+backend/datatrust_cleaned.csv
+backend/datatrust_drift_test.csv
