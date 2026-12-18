@@ -47,7 +47,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ email: email.trim(), password }),
         }
       );
 
@@ -129,6 +129,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
                 <Mail size={18} className="text-slate-400" />
                 <input
                   id="email"
+		  name="email"
                   type="email"
                   required
                   autoComplete="email"
